@@ -1,0 +1,114 @@
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import package
+from publish import publish as publisher
+
+
+class ProjectTests(unittest.TestCase):
+    def test_select(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manifest.toml").write_text('id="my-format"\nversion="1.2.0-rc.1"')
+            for entry in ("guest.py", "guest.js"):
+                (root / entry).touch()
+            with self.assertRaisesRegex(ValueError, "Expected tag v1.2.0-rc.1"):
+                package.project(root, ".", "auto", "v2")
+            with self.assertRaisesRegex(ValueError, "explicitly"):
+                package.project(root, ".", "auto", None)
+            with self.assertRaisesRegex(ValueError, "checkout"):
+                package.project(root, "..", "python", None)
+            self.assertEqual(package.project(root, ".", "python", "v1.2.0-rc.1")[1], "python")
+
+    def test_invalid_versions(self):
+        for version in ("1.2.3+build", "1.02.0", "1.0", "1.2.3-00", "1.2.3-rc..1"):
+            with self.assertRaises(ValueError):
+                package.identity({"id": "test", "version": version}, None)
+
+    def test_size(self):
+        with tempfile.NamedTemporaryFile() as f:
+            f.truncate(package.MAX_SIZE + 1)
+            with self.assertRaisesRegex(ValueError, "33 MiB"):
+                package.inspect_bundle(Path(f.name), None)
+
+
+class PublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.tag = "v1.2.3-rc.1"
+        self.name = "my-format-1.2.3-rc.1.wormation-plugin"
+        self.data = b"fixture"
+        self.digest = hashlib.sha256(self.data).hexdigest()
+        self.releases = []
+        self.commit = "abc"
+        self.writes = []
+        self.enterContext(patch.object(publisher, "api", self.api))
+        self.enterContext(patch.object(publisher, "download", lambda _: self.data))
+        self.upload = self.enterContext(patch.object(publisher, "upload", self.attach))
+
+    def attach(self, release_id, name, data):
+        self.writes.append("upload")
+        self.releases[0]["assets"].append(dict(id=2, state="uploaded", name=name))
+
+    def api(self, path, method="GET", **fields):
+        if method != "GET":
+            self.writes.append(method)
+        if path.startswith("git/ref/"):
+            return dict(object=dict(type="tag", sha="def"))
+        if path == "git/tags/def":
+            return dict(object=dict(type="commit", sha=self.commit))
+        if path.startswith("releases?"):
+            return self.releases
+        if path == "releases/generate-notes":
+            return dict(body="notes")
+        if path == "releases":
+            self.releases.append(dict(id=1, html_url="release", assets=[], **fields))
+        elif path == "releases/1":
+            self.releases[0].update(fields)
+        else:
+            self.fail(path)
+        return self.releases[0]
+
+    def run_release(self):
+        return publisher.publish(self.tag, "abc", self.name, self.digest, b"fixture")
+
+    def test_duplicate_and_conflict(self):
+        self.assertEqual(self.run_release(), "release")
+        self.assertEqual(self.releases[0]["make_latest"], "false")
+        self.writes.clear()
+        self.run_release()
+        self.data = b"different"
+        with self.assertRaisesRegex(ValueError, "Conflicting"):
+            self.run_release()
+        self.assertFalse(self.writes)
+
+    def test_interrupted_upload(self):
+        with patch.object(publisher, "upload", side_effect=PermissionError):
+            with self.assertRaises(PermissionError):
+                self.run_release()
+        self.assertTrue(self.releases[0]["draft"])
+        self.run_release()
+        self.assertFalse(self.releases[0]["draft"])
+
+    def test_partial_and_unrelated(self):
+        self.run_release()
+        item = self.releases[0]
+        item["draft"] = True
+        item["assets"][0]["state"] = "starter"
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            self.run_release()
+        item["body"] = "user draft"
+        with self.assertRaisesRegex(ValueError, "Unrelated"):
+            self.run_release()
+        self.assertTrue(item["draft"])
+
+    def test_moved_tag_and_corrupt_artifact(self):
+        self.commit = "changed"
+        with self.assertRaisesRegex(ValueError, "moved"):
+            self.run_release()
+        self.digest = "changed"
+        with self.assertRaisesRegex(ValueError, "Artifact changed"):
+            self.run_release()
+        self.assertFalse(self.writes)

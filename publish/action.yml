@@ -1,0 +1,7 @@
+name: Publish verified Wormation plugin
+description: Internal release step; requires an independently verified digest
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: python3 -I "$GITHUB_ACTION_PATH/publish.py"
