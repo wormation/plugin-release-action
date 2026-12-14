@@ -1,0 +1,75 @@
+# Wormation plugin release Action
+
+Start with a [Rust, JavaScript or Python starter](https://github.com/wormation/plugin-starters).
+Commit the source, `manifest.toml`, `build.sh`, tests and `.github/workflows/release.yml`:
+
+```yaml
+name: Release Wormation plugin
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@v1
+```
+
+For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
+`git push origin v1.2.0`. Use canonical SemVer without build metadata. Check
+the job summary for the release, `my-format-1.2.0.wormation-plugin` and SHA-256
+hashes. Upload the asset under **Admin settings → Plugins**. Add the repository
+topic `wormation-plugin` for public discovery. Private releases stay private:
+share the downloaded asset manually. The workflow never commits `dist/` or
+changes settings. Bump and commit the manifest before the next tag. A suffix
+like `-rc.1` creates a prerelease. Existing nodes pin package version and
+component hash, independently of bundle hash, Action revision and source commit.
+
+## Read-only CI
+
+Use Ubuntu 24.04 with `permissions: {contents: read}` and these steps:
+
+```yaml
+steps:
+  - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    with:
+      persist-credentials: false
+  - uses: wormation/plugin-release-action@v1
+    id: plugin
+    with:
+      working-directory: .
+      language: auto
+```
+
+Both entry points accept these inputs. Choose `rust`, `javascript` or `python`
+if multiple entry points exist. The build Action runs `sh build.sh`, requires
+`plugin.wasm`, runs `python3 check.py` if present and calls `plugin pack`.
+Read `steps.plugin.outputs` keys `package-id`, `version`, `bundle-path`,
+`bundle-sha256` and `component-sha256`. No release is created by this Action alone.
+
+## Trust and retries
+
+Only the reusable workflow independently checks the artifact with the tenant
+host (`Catalog::prepare`) in a fresh read-only job. Only the publisher gets
+write access, without caller checkout. Protect release tags and review caller
+workflows. Bundles are unsigned. For signature-required tenants use a separate
+trusted signing pipeline; keep private keys out of builds.
+
+Enable Actions and allow the reusable workflow and `contents: write` in repository
+and organization policy. Rerun failed jobs within the one-day artifact lifetime.
+The publisher checks the tag and exact bytes, resumes an empty matching draft
+or recognizes an identical published asset. Inspect incomplete uploads in Releases;
+remove an incomplete draft manually only after checking ownership. For moved
+tags, conflicting assets or changed builds, publish a new version.
+
+## Compatibility and maintenance
+
+`v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
+the full commit SHA of a reviewed release for immutable builds. The host and
+WIT come from Wormation `756f0cacd50cd237f59fd4188568881fbfa5682f` (locked
+Cargo build). Use the starters' SDK `0f88e7d2465cd479c8587253d2b82af22446c71d`,
+WIT 0.2.0, jco 1.43.0 and componentize-py 0.26.0. Caller scripts control guest
+dependencies; commit lockfiles. Tool versions are in `action.yml` and `host.sh`.
+Run `python3 -m unittest -v`, `shellcheck host.sh` and `actionlint`. Commit
+changes to tooling first, then update the workflow's internal SHA pins together.
+Test all three starter tags before advancing `v1`. MIT licensed.
