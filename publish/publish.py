@@ -1,5 +1,6 @@
 """Publish only the verified bytes. Never import from or check out the caller."""
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -37,10 +38,22 @@ def find_release(tag):
 
 
 def upload(release_id, name, data):
-    url = (f"https://uploads.github.com/repos/{os.environ['GITHUB_REPOSITORY']}"
-           f"/releases/{release_id}/assets?name={name}")
-    subprocess.run(["gh", "api", url, "--input", "-", "-H",
-                    "Content-Type: application/octet-stream", "--silent"], input=data, check=True)
+    path = (f"/repos/{os.environ['GITHUB_REPOSITORY']}"
+            f"/releases/{release_id}/assets?name={name}")
+    # GitHub requires Content-Length and rejects chunked stdin uploads.
+    conn = http.client.HTTPSConnection("uploads.github.com", timeout=120)
+    try:
+        conn.request("POST", path, body=data, headers={
+            "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+            "User-Agent": "wormation-plugin-release-action",
+            "Content-Type": "application/octet-stream",
+            "Content-Length": str(len(data)),
+        })
+        response = conn.getresponse()
+        if response.status != 201:
+            raise RuntimeError(f"Upload failed (HTTP {response.status}); inspect the draft")
+    finally:
+        conn.close()
 
 
 def download(asset_id):
