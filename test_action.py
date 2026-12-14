@@ -1,6 +1,10 @@
 import hashlib
+import json
+import os
+import subprocess
 import tempfile
 import unittest
+from contextlib import chdir
 from pathlib import Path
 from unittest.mock import patch
 
@@ -9,6 +13,21 @@ from publish import publish as publisher
 
 
 class ProjectTests(unittest.TestCase):
+    def test_failed_checks_stop_packaging(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manifest.toml").write_text('id="demo"\nversion="1.0.0"')
+            (root / "src").mkdir()
+            (root / "src/lib.rs").touch()
+            (root / "Cargo.toml").touch()
+            (root / "build.sh").write_text("touch plugin.wasm")
+            (root / "check.py").write_text("raise SystemExit(42)")
+            with chdir(root), patch.dict(os.environ, GITHUB_WORKSPACE=tmp, LANGUAGE="auto",
+                            PROJECT=".", GITHUB_REF_TYPE="branch"):
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    package.main("build")
+                self.assertEqual(error.exception.returncode, 42)
+
     def test_select(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -78,6 +97,16 @@ class PublicationTests(unittest.TestCase):
 
     def run_release(self):
         return publisher.publish(self.tag, "abc", self.name, self.digest, b"fixture")
+
+    def test_release_contract(self):
+        fixtures = Path(__file__).parent / "fixtures/releases.json"
+        for expected in json.loads(fixtures.read_text()):
+            self.releases.clear()
+            self.tag = expected["tag_name"]
+            self.name = expected["assets"][0]["name"]
+            self.run_release()
+            self.assertEqual(self.releases[0]["prerelease"], expected["prerelease"])
+            self.assertEqual(self.releases[0]["assets"][0]["name"], self.name)
 
     def test_duplicate_and_conflict(self):
         self.assertEqual(self.run_release(), "release")
