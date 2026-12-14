@@ -30,6 +30,11 @@ class ProjectTests(unittest.TestCase):
 
     def test_size(self):
         with tempfile.NamedTemporaryFile() as f:
+            f.write(b'{"manifest":{"id":"' + b'a' * 16384 + b'"}}')
+            f.flush()
+            with self.assertRaisesRegex(ValueError, "16 KiB"):
+                package.inspect_bundle(Path(f.name), None)
+        with tempfile.NamedTemporaryFile() as f:
             f.truncate(package.MAX_SIZE + 1)
             with self.assertRaisesRegex(ValueError, "33 MiB"):
                 package.inspect_bundle(Path(f.name), None)

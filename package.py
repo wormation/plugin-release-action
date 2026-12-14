@@ -53,6 +53,8 @@ def inspect_bundle(path, tag, verify=False):
         raise ValueError("Expected one regular bundle of at most 33 MiB")
     data = path.read_bytes()
     bundle = json.loads(data)
+    if len(json.dumps(bundle["manifest"], ensure_ascii=False, separators=(",", ":")).encode()) > 16384:
+        raise ValueError("Plugin manifest exceeds 16 KiB")
     name, version = identity(bundle["manifest"], tag)
     digest = hashlib.sha256(base64.b64decode(bundle["component"], validate=True)).hexdigest()
     if verify and subprocess.check_output(["verify", path], text=True).strip() != digest:
