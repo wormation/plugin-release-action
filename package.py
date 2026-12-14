@@ -77,7 +77,7 @@ def main(mode):
         return
     os.chdir(root)
     if language != "rust" and Path("wit/node.wit").read_bytes() != Path(os.environ["HOST_WIT"]).read_bytes():
-        raise ValueError("Refresh wit/node.wit from plugin-starters")
+        raise ValueError("Refresh wit/node.wit from wormation/wormation (crates/plugin-sdk/wit/node.wit) or a plugin-hello-* template")
     Path("plugin.wasm").unlink(missing_ok=True)
     subprocess.run(["sh", "build.sh"], check=True)
     if not Path("plugin.wasm").is_file():

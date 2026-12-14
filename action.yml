@@ -1,5 +1,5 @@
 name: Build Wormation plugin
-description: Test and pack one starter with the Wormation host
+description: Test and pack one Wormation plugin with the Wormation host
 inputs:
   working-directory:
     description: Project directory relative to checkout

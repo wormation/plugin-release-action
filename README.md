@@ -1,6 +1,9 @@
 # Wormation plugin release Action
 
-Start with a [Rust, JavaScript or Python starter](https://github.com/wormation/plugin-starters).
+Start with a Hello World template repository for
+[Rust](https://github.com/wormation/plugin-hello-rust),
+[JavaScript](https://github.com/wormation/plugin-hello-javascript) or
+[Python](https://github.com/wormation/plugin-hello-python).
 Commit the source, `manifest.toml`, `build.sh`, tests and `.github/workflows/release.yml`:
 
 ```yaml
@@ -67,14 +70,14 @@ tags, conflicting assets or changed builds, publish a new version.
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
 WIT come from Wormation `756f0cacd50cd237f59fd4188568881fbfa5682f` (locked
-Cargo build). Use the starters' SDK `0f88e7d2465cd479c8587253d2b82af22446c71d`,
+Cargo build). Use the templates' SDK `0f88e7d2465cd479c8587253d2b82af22446c71d`,
 WIT 0.2.0, jco 1.43.0 and componentize-py 0.26.0. Caller scripts control guest
 dependencies; commit lockfiles. Tool versions are in `action.yml` and `host.sh`.
 Run `python3 -m unittest -v`, `shellcheck host.sh` and `actionlint`. Commit
 changes to tooling first, then update the workflow's internal SHA pins together.
-Test all three starter tags before advancing `v1`. Generate clean greeting
-projects and push matching tags in fixture repositories. Start an isolated
-Wormation server with a worker, a fresh tenant and the checkout's buf CLI.
+Test all three template releases (`plugin-hello-rust`, `plugin-hello-javascript`
+and `plugin-hello-python`) before advancing `v1`. Start an isolated Wormation
+server with a worker, a fresh tenant and the checkout's buf CLI.
 Set `TEST_WORMATION_TOKEN` to a test admin session token and authenticate `gh`.
 For each project run `python3 check_release.py OWNER/REPO v1.0.0 --wormation
 ../wormation --url http://127.0.0.1:8080`. This downloads the single asset,

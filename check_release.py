@@ -1,4 +1,4 @@
-"""Verify a generated greeting starter release against an isolated Wormation tenant."""
+"""Verify a released Hello World plugin against an isolated Wormation tenant."""
 import argparse
 import base64
 import hashlib
@@ -52,26 +52,64 @@ def main():
     package, version = identity(manifest, args.tag)
     if path.name != asset["name"] or path.name != f"{package}-{version}.wormation-plugin":
         raise ValueError("Unexpected asset name")
-    if manifest.get("hosts") or manifest.get("http_credential"):
-        raise ValueError("Greeting fixture must request no capabilities")
+    hosts = manifest.get("hosts") or []
+    requests_credential = bool(manifest.get("http_credential"))
+    if hosts not in ([], ["postman-echo.com"]) or (requests_credential and not hosts):
+        raise ValueError(f"Unexpected Hello World capability request: hosts={hosts}, http_credential={requests_credential}")
+
     installed = json.loads(call("PluginService/UploadPlugin", manifestJson=json.dumps(manifest),
                                 component=bundle["component"]))["plugin"]
     component = hashlib.sha256(base64.b64decode(bundle["component"], validate=True)).hexdigest()
     kind, = installed["kinds"]
     if installed.get("enabled") or kind != f"tenantpkg.{package}.{manifest['kinds'][0]}@{version}:{component}":
         raise ValueError("Upload state or pin mismatch")
+
+    # Enable with zero grants first and verify offline execution works without approving HTTP or credentials.
     call("PluginService/SetPluginActivation", package=package, version=version, enabled=True)
+    node_config = {
+        "mode": "custom",
+        "greeting": "Hi",
+        "note": "Demo note",
+        "repeat": 2,
+        "uppercase": True,
+        "extraFields": [{"name": "source", "value": "hello-plugin"}],
+        "splitUnnamed": True,
+    }
     flow = json.loads(call("FlowService/CreateFlow", name=package))["flow"]
     flow.update(nodes=[dict(id="start", type="trigger.start", configJson="{}"),
-                       dict(id="hello", type=kind, configJson='{"greeting":"Hi"}')],
+                       dict(id="hello", type=kind, configJson=json.dumps(node_config))],
                 edges=[{"from": "start", "to": "hello"}])
     run = json.loads(call("RunService/StartRun", flowId=flow["id"], draft=flow,
                           inputJson='{"name":"Ada"}'))["runId"]
     call("RunService/WatchRun", runId=run)
     result = json.loads(call("RunService/GetNodeData", runId=run, nodeId="hello", side="DATA_SIDE_OUTPUT"))
-    if result["status"] != "succeeded" or json.loads(result["itemsJson"]) != [{"name": "Ada", "message": "Hi Ada"}]:
-        raise ValueError(f"Unexpected greeting for run {run}")
-    print(f"{path.name} sha256:{sha} → {kind} → run {run}: Hi Ada")
+    expected = [{
+        "name": "Ada",
+        "message": "HI ADA, HI ADA",
+        "credentialConfigured": False,
+        "note": "Demo note",
+        "extras": {"source": "hello-plugin"},
+    }]
+    if result["status"] != "succeeded" or json.loads(result["itemsJson"]) != expected:
+        raise ValueError(f"Unexpected greeting for run {run}: {result}")
+
+    # Verify host-injected credential picker appears once HTTP credential access is approved.
+    if requests_credential:
+        types_before = json.loads(call("FlowService/ListNodeTypes"))["types"]
+        node_before = next(t for t in types_before if t["type"] == kind)
+        fields_before = json.loads(node_before["configSchemaJson"])["fields"]
+        if any(f["name"] == "credential" for f in fields_before):
+            raise ValueError("Credential field must not appear before allow_credential is approved")
+
+        call("PluginService/SetPluginActivation", package=package, version=version,
+             enabled=True, hosts=hosts, allowCredential=True)
+        types_after = json.loads(call("FlowService/ListNodeTypes"))["types"]
+        node_after = next(t for t in types_after if t["type"] == kind)
+        fields_after = json.loads(node_after["configSchemaJson"])["fields"]
+        if not any(f["name"] == "credential" and f["type"] == "credential" for f in fields_after):
+            raise ValueError("Host-injected credential field missing after allow_credential approval")
+
+    print(f"{path.name} sha256:{sha} → {kind} → run {run}: OK")
 
 
 if __name__ == "__main__":
