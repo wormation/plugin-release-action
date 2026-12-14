@@ -72,4 +72,12 @@ WIT 0.2.0, jco 1.43.0 and componentize-py 0.26.0. Caller scripts control guest
 dependencies; commit lockfiles. Tool versions are in `action.yml` and `host.sh`.
 Run `python3 -m unittest -v`, `shellcheck host.sh` and `actionlint`. Commit
 changes to tooling first, then update the workflow's internal SHA pins together.
-Test all three starter tags before advancing `v1`. MIT licensed.
+Test all three starter tags before advancing `v1`. Generate clean greeting
+projects and push matching tags in fixture repositories. Start an isolated
+Wormation server with a worker, a fresh tenant and the checkout's buf CLI.
+Set `TEST_WORMATION_TOKEN` to a test admin session token and authenticate `gh`.
+For each project run `python3 check_release.py OWNER/REPO v1.0.0 --wormation
+../wormation --url http://127.0.0.1:8080`. This downloads the single asset,
+checks its identity, uploads and enables the package and executes a draft.
+Discard the test tenant afterwards. The shared discovery examples in
+`fixtures/releases.json` cover stable and prerelease metadata. MIT licensed.
