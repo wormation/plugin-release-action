@@ -4,7 +4,7 @@ root=$(cd "$(dirname "$0")" && pwd)
 host=$(mktemp -d "$RUNNER_TEMP/host.XXXXXXXX")
 git init -q "$host"
 cd "$host"
-git fetch --depth=1 https://github.com/wormation/wormation.git 756f0cacd50cd237f59fd4188568881fbfa5682f
+git fetch --depth=1 https://github.com/wormation/wormation.git 9ed1b9e9f610d560ed6ad5be8982634b2abd0bca
 git checkout --detach FETCH_HEAD
 export RUSTUP_TOOLCHAIN=1.99.0
 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal

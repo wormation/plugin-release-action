@@ -76,8 +76,11 @@ def main(mode):
         output(language=language)
         return
     os.chdir(root)
-    if language != "rust" and Path("wit/node.wit").read_bytes() != Path(os.environ["HOST_WIT"]).read_bytes():
-        raise ValueError("Refresh wit/node.wit from wormation/wormation (crates/plugin-sdk/wit/node.wit) or a plugin-hello-* template")
+    if language != "rust":
+        current = Path(os.environ["HOST_WIT"]).read_bytes()
+        legacy = current.replace(b"package wormation:node@0.2.0;", b"package rustmation:node@0.2.0;", 1)
+        if Path("wit/node.wit").read_bytes() not in (current, legacy):
+            raise ValueError("Refresh wit/node.wit from wormation/wormation (crates/plugin-sdk/wit/node.wit) or a plugin-hello-* template")
     Path("plugin.wasm").unlink(missing_ok=True)
     subprocess.run(["sh", "build.sh"], check=True)
     if not Path("plugin.wasm").is_file():

@@ -13,6 +13,24 @@ from publish import publish as publisher
 
 
 class ProjectTests(unittest.TestCase):
+    def test_guest_wit_accepts_only_the_two_supported_namespaces(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(
+                os.environ, GITHUB_WORKSPACE=tmp, LANGUAGE="auto", PROJECT=".",
+                GITHUB_REF_TYPE="branch", HOST_WIT="host.wit"):
+            Path("manifest.toml").write_text('id="demo"\nversion="1.0.0"')
+            Path("guest.py").touch()
+            Path("build.sh").write_text("exit 42")
+            Path("wit").mkdir()
+            Path("host.wit").write_text("package wormation:node@0.2.0;")
+            for name in ("wormation", "rustmation"):
+                Path("wit/node.wit").write_text(f"package {name}:node@0.2.0;")
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    package.main("build")
+                self.assertEqual(error.exception.returncode, 42)
+            Path("wit/node.wit").write_text("package rustmation:node@0.3.0;")
+            with self.assertRaisesRegex(ValueError, "Refresh wit"):
+                package.main("build")
+
     def test_failed_checks_stop_packaging(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
