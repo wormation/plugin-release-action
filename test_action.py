@@ -13,6 +13,37 @@ from publish import publish as publisher
 
 
 class ProjectTests(unittest.TestCase):
+    def test_extended_guest_requires_matching_world_before_build(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(
+                os.environ, GITHUB_WORKSPACE=tmp, LANGUAGE="auto", PROJECT=".",
+                GITHUB_REF_TYPE="branch", HOST_WIT="legacy.wit"):
+            os.environ.pop("HOST_WIT_V3", None)
+            Path("manifest.toml").write_text('id="demo"\nversion="1.0.0"\nprotocol="0.3.0"')
+            Path("guest.js").touch()
+            Path("build.sh").write_text("exit 42")
+            Path("legacy.wit").write_text("package wormation:node@0.2.0;")
+            Path("extended.wit").write_text("package wormation:node@0.3.0;")
+            pin = Path("sdk-wit.sha256")
+            pin.write_text(hashlib.sha256(Path("legacy.wit").read_bytes()).hexdigest())
+            with self.assertRaisesRegex(ValueError, "Upgrade the release host"):
+                package.main("build")
+            os.environ["HOST_WIT_V3"] = "extended.wit"
+            with self.assertRaisesRegex(ValueError, "sdk-wit.sha256"):
+                package.main("build")
+            pin.write_text(hashlib.sha256(Path("extended.wit").read_bytes()).hexdigest())
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                package.main("build")
+            self.assertEqual(error.exception.returncode, 42)
+
+    def test_verifier_must_agree_with_component_digest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "demo.wormation-plugin"
+            path.write_text(json.dumps(dict(manifest=dict(id="demo", version="1.0.0"),
+                                            component="YQ==")))
+            with patch.object(subprocess, "check_output", return_value="b" * 64):
+                with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                    package.inspect_bundle(path, "v1.0.0", verify=True)
+
     def test_provider_is_data_only_and_uses_verified_contract_pin(self):
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(
                 os.environ, GITHUB_OUTPUT="outputs"):
