@@ -28,7 +28,7 @@ def main():
         cmd = [root / "admin-ui/node_modules/.bin/buf", "curl", "--protocol", "grpcweb",
                "--schema", root / "proto", "-H", "@-", "-d", "@-",
                f"{args.url}/wormation.v1.{method}"]
-        body = f"Authorization: Bearer {token}\n\n{json.dumps(request)}"
+        body = f"Authorization: Bearer {token}\nx-wormation-node-versions: 1\n\n{json.dumps(request)}"
         return subprocess.check_output(cmd, input=body, text=True, timeout=300)
 
     release = json.loads(subprocess.check_output([
@@ -76,9 +76,10 @@ def main():
         "splitUnnamed": True,
     }
     flow = json.loads(call("FlowService/CreateFlow", name=package))["flow"]
-    flow.update(nodes=[dict(id="start", type="trigger.start", configJson="{}"),
+    start, = flow["nodes"]
+    flow.update(nodes=[start,
                        dict(id="hello", type=kind, configJson=json.dumps(node_config))],
-                edges=[{"from": "start", "to": "hello"}])
+                edges=[{"from": start["id"], "to": "hello"}])
     run = json.loads(call("RunService/StartRun", flowId=flow["id"], draft=flow,
                           inputJson='{"name":"Ada"}'))["runId"]
     call("RunService/WatchRun", runId=run)
