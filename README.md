@@ -75,7 +75,10 @@ legacy `rustmation:node@0.2.0`, plugin-defined credential manifests, the
 destination options `tenant_hosts` (v0.18.0) and `hosts_from_credentials`
 (v0.19.0), package and node icons (v0.20.0) and connection credentials
 (connection fields, `expose`, `service_url`, OAuth 2 client credentials and
-several bindings per kind, v0.22.0). Use the v0.17.1 or later SDK, jco 1.43.0 and componentize-py 0.26.0. Caller scripts control guest
+several bindings per kind, v0.22.0). Use a compatible [SDK](https://github.com/wormation/plugin-sdk),
+jco 1.43.0 and componentize-py 0.26.0. JavaScript and Python projects without
+`wit/node.wit` commit its lowercase SHA-256 in `sdk-wit.sha256` and verify the
+installed SDK against that digest in `build.sh`. Caller scripts control guest
 dependencies; commit lockfiles. Tool versions are in `action.yml` and `host.sh`.
 Run `python3 -m unittest -v`, `shellcheck host.sh` and `actionlint`. Commit
 changes to tooling first, then update the workflow's internal SHA pins together.

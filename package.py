@@ -79,8 +79,14 @@ def main(mode):
     if language != "rust":
         current = Path(os.environ["HOST_WIT"]).read_bytes()
         legacy = current.replace(b"package wormation:node@0.2.0;", b"package rustmation:node@0.2.0;", 1)
-        if Path("wit/node.wit").read_bytes() not in (current, legacy):
-            raise ValueError("Refresh wit/node.wit from wormation/wormation (crates/plugin-sdk/wit/node.wit) or a plugin-hello-* template")
+        contract = Path("wit/node.wit")
+        if contract.exists():
+            if contract.read_bytes() not in (current, legacy):
+                raise ValueError("Refresh wit/node.wit from the matching wormation/plugin-sdk release")
+        else:
+            pin = Path("sdk-wit.sha256")
+            if not pin.is_file() or pin.read_text().strip() != hashlib.sha256(current).hexdigest():
+                raise ValueError("Expected sdk-wit.sha256 matching the host WIT contract")
     Path("plugin.wasm").unlink(missing_ok=True)
     subprocess.run(["sh", "build.sh"], check=True)
     if not Path("plugin.wasm").is_file():

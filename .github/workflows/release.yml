@@ -21,7 +21,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: wormation/plugin-release-action@187ea8a0d2b2056443893068c33309a80d445b1f
+      - uses: wormation/plugin-release-action@1ab55ee31d42781471a004e54fa1e8030513fbaf
         id: package
         with:
           working-directory: ${{ inputs.working-directory }}

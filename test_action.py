@@ -30,6 +30,15 @@ class ProjectTests(unittest.TestCase):
             Path("wit/node.wit").write_text("package rustmation:node@0.3.0;")
             with self.assertRaisesRegex(ValueError, "Refresh wit"):
                 package.main("build")
+            Path("wit/node.wit").unlink()
+            pin = Path("sdk-wit.sha256")
+            pin.write_text(hashlib.sha256(Path("host.wit").read_bytes()).hexdigest())
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                package.main("build")
+            self.assertEqual(error.exception.returncode, 42)
+            pin.write_text("0" * 64)
+            with self.assertRaisesRegex(ValueError, "sdk-wit"):
+                package.main("build")
 
     def test_failed_checks_stop_packaging(self):
         with tempfile.TemporaryDirectory() as tmp:
