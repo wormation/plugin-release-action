@@ -4,18 +4,26 @@ root=$(cd "$(dirname "$0")" && pwd)
 host=$(mktemp -d "$RUNNER_TEMP/host.XXXXXXXX")
 git init -q "$host"
 cd "$host"
-git fetch --depth=1 https://github.com/wormation/wormation.git 38b0345a97d879485a70b942fe82ab550e40e9b6
+git fetch --depth=1 https://github.com/wormation/wormation.git 5160182d0795aad62234ed1e1b802239e82c7701
 git checkout --detach FETCH_HEAD
 export RUSTUP_TOOLCHAIN=1.99.0
 rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
-if [[ $1 == verify ]]; then
-    mkdir -p crates/plugin-host/examples
-    cp "$root/verify.rs" crates/plugin-host/examples/
-    cargo build --locked -p wormation-plugin-host --example verify
-    echo "$host/target/debug/examples" >> "$GITHUB_PATH"
-else
+mkdir -p crates/plugin-host/examples
+cp "$root/verify.rs" crates/plugin-host/examples/
+cargo build --locked -p wormation-plugin-host --example verify
+echo "$host/target/debug/examples" >> "$GITHUB_PATH"
+if [[ $1 != verify ]]; then
     cargo build --locked -p wormation-server
     echo "$host/target/debug" >> "$GITHUB_PATH"
-    echo "HOST_WIT=$host/crates/plugin-sdk/wit/node.wit" >> "$GITHUB_ENV"
+    cargo metadata --format-version 1 --locked | python3 -c '
+import json, sys
+from pathlib import Path
+sdk, = [Path(p["manifest_path"]).parent for p in json.load(sys.stdin)["packages"]
+        if p["name"] == "wormation-plugin-sdk"]
+for key, directory in [("HOST_WIT", "wit"), ("HOST_WIT_V3", "wit-v3")]:
+    path = sdk / directory / "node.wit"
+    if path.is_file():
+        print(f"{key}={path}")
+' >> "$GITHUB_ENV"
 fi

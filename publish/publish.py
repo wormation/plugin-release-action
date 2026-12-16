@@ -112,6 +112,6 @@ if __name__ == "__main__":
                   env["DIGEST"], path.read_bytes())
     with open(env["GITHUB_STEP_SUMMARY"], "a") as summary:
         print(f"[Release]({url}) · `{env['FILENAME']}`\n\nBundle SHA-256: `{env['DIGEST']}`"
-              f"\n\nComponent SHA-256: `{env['COMPONENT']}`\n\n"
+              f"\n\nComponent or provider contract SHA-256: `{env['COMPONENT']}`\n\n"
               "For public discovery add the `wormation-plugin` repository topic. "
               "For private distribution share the asset with tenant administrators.", file=summary)

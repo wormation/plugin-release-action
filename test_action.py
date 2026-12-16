@@ -13,6 +13,26 @@ from publish import publish as publisher
 
 
 class ProjectTests(unittest.TestCase):
+    def test_provider_is_data_only_and_uses_verified_contract_pin(self):
+        with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(
+                os.environ, GITHUB_OUTPUT="outputs"):
+            root = Path(tmp)
+            path = root / "provider.wormation-plugin"
+            manifest = dict(id="account", version="1.0.0", credential_provider=True, kinds=[])
+            (root / "manifest.toml").write_text(
+                'id="account"\nversion="1.0.0"\ncredential_provider=true\nkinds=[]')
+            self.assertEqual(package.project(root, ".", "auto", "v1.0.0")[1], "provider")
+            with self.assertRaisesRegex(ValueError, "Data-only"):
+                package.project(root, ".", "rust", None)
+            path.write_text(json.dumps(dict(manifest=manifest, component="YQ==")))
+            with self.assertRaisesRegex(ValueError, "component bytes"):
+                package.inspect_bundle(path, None)
+            path.write_text(json.dumps(dict(manifest=manifest, component="")))
+            with patch.object(subprocess, "check_output", return_value="b"*64) as verify:
+                package.inspect_bundle(path, "v1.0.0", verify=True)
+                verify.assert_called_once_with(["verify", path], text=True)
+            self.assertIn("component-sha256=" + "b"*64, Path("outputs").read_text())
+
     def test_guest_wit_accepts_only_the_two_supported_namespaces(self):
         with tempfile.TemporaryDirectory() as tmp, chdir(tmp), patch.dict(
                 os.environ, GITHUB_WORKSPACE=tmp, LANGUAGE="auto", PROJECT=".",
@@ -76,9 +96,9 @@ class ProjectTests(unittest.TestCase):
 
     def test_size(self):
         with tempfile.NamedTemporaryFile() as f:
-            f.write(b'{"manifest":{"id":"' + b'a' * 16384 + b'"}}')
+            f.write(b'{"manifest":{"id":"' + b'a' * package.MAX_MANIFEST + b'"}}')
             f.flush()
-            with self.assertRaisesRegex(ValueError, "16 KiB"):
+            with self.assertRaisesRegex(ValueError, "96 KiB"):
                 package.inspect_bundle(Path(f.name), None)
         with tempfile.NamedTemporaryFile() as f:
             f.truncate(package.MAX_SIZE + 1)

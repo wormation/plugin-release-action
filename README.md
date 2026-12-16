@@ -50,6 +50,13 @@ if multiple entry points exist. The build Action runs `sh build.sh`, requires
 Read `steps.plugin.outputs` keys `package-id`, `version`, `bundle-path`,
 `bundle-sha256` and `component-sha256`. No release is created by this Action alone.
 
+For a data-only provider, set `credential_provider = true` and `kinds = []`.
+Use `language: auto` or `provider`. The action skips the guest build and packs
+the manifest without a component. `component-sha256` is the canonical provider
+contract digest returned by the host. A consumer declaring `requires_provider`
+must include the matching provider manifest as `provider.toml` beside its
+own manifest. The host resolves and verifies the exact dependency pin.
+
 ## Trust and retries
 
 Only the reusable workflow independently checks the artifact with the tenant
@@ -69,8 +76,10 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation v0.22.0 (`38b0345a97d879485a70b942fe82ab550e40e9b6`,
-locked Cargo build). The packer and verifier accept `wormation:node@0.2.0`,
+WIT come from Wormation v0.27.0 (`5160182d0795aad62234ed1e1b802239e82c7701`,
+locked Cargo build). The action locates the SDK using the host's locked Cargo
+metadata. Protocol 0.3 requires a newer host pin with the extended adapter.
+The packer and verifier accept `wormation:node@0.2.0`,
 legacy `rustmation:node@0.2.0`, plugin-defined credential manifests, the
 destination options `tenant_hosts` (v0.18.0) and `hosts_from_credentials`
 (v0.19.0), package and node icons (v0.20.0) and connection credentials

@@ -5,7 +5,7 @@ inputs:
     description: Project directory relative to checkout
     default: '.'
   language:
-    description: auto, rust, javascript or python
+    description: auto, rust, javascript, python or provider
     default: auto
 outputs:
   package-id:
