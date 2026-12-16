@@ -21,7 +21,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: wormation/plugin-release-action@1ab55ee31d42781471a004e54fa1e8030513fbaf
+      - uses: wormation/plugin-release-action@8c0f797ca81f0b841c43dbe38fa5139b1799816d
         id: package
         with:
           working-directory: ${{ inputs.working-directory }}
@@ -44,7 +44,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: wormation/plugin-release-action
-          ref: 187ea8a0d2b2056443893068c33309a80d445b1f
+          ref: 8c0f797ca81f0b841c43dbe38fa5139b1799816d
           persist-credentials: false
       - run: bash host.sh verify
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -69,7 +69,7 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.artifact }}
           merge-multiple: true
           path: incoming
-      - uses: wormation/plugin-release-action/publish@187ea8a0d2b2056443893068c33309a80d445b1f
+      - uses: wormation/plugin-release-action/publish@8c0f797ca81f0b841c43dbe38fa5139b1799816d
         env:
           GH_TOKEN: ${{ github.token }}
           FILENAME: ${{ needs.verify.outputs.filename }}
