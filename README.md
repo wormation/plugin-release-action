@@ -76,8 +76,10 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation commit `5ac175292589428aedab5755128d4d6d7e05a9ab`
-(locked Cargo build, SDK 0.2.0). Protocol 0.3 requires compatible servers
+WIT come from Wormation commit `d52646945105992da47e7c1a78fe0acee42385b1`
+(locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
+`paged-reads`, JSON code templates or `xc-token` credentials.
+Protocol 0.3 requires compatible servers
 and workers plus cluster activation; Wormation v0.27.0 supports only the
 older protocol. The packer and verifier accept `wormation:node@0.3.0`,
 `wormation:node@0.2.0`,
