@@ -76,10 +76,11 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation v0.27.0 (`5160182d0795aad62234ed1e1b802239e82c7701`,
-locked Cargo build). The action locates the SDK using the host's locked Cargo
-metadata. Protocol 0.3 requires a newer host pin with the extended adapter.
-The packer and verifier accept `wormation:node@0.2.0`,
+WIT come from Wormation commit `5ac175292589428aedab5755128d4d6d7e05a9ab`
+(locked Cargo build, SDK 0.2.0). Protocol 0.3 requires compatible servers
+and workers plus cluster activation; Wormation v0.27.0 supports only the
+older protocol. The packer and verifier accept `wormation:node@0.3.0`,
+`wormation:node@0.2.0`,
 legacy `rustmation:node@0.2.0`, plugin-defined credential manifests, the
 destination options `tenant_hosts` (v0.18.0) and `hosts_from_credentials`
 (v0.19.0), package and node icons (v0.20.0) and connection credentials
@@ -95,7 +96,7 @@ Test all three template releases (`plugin-hello-rust`, `plugin-hello-javascript`
 and `plugin-hello-python`) before advancing `v1`. Start an isolated Wormation
 server with a worker, a fresh tenant and the checkout's buf CLI.
 Set `TEST_WORMATION_TOKEN` to a test admin session token and authenticate `gh`.
-For each project run `python3 check_release.py OWNER/REPO v1.4.0 --wormation
+For each project run `python3 check_release.py OWNER/REPO v1.3.0 --wormation
 ../wormation --url http://127.0.0.1:8080`. This downloads the single asset,
 checks its identity, uploads and enables the package and executes a draft.
 Discard the test tenant afterwards. The shared discovery examples in
