@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation commit `1da1f11a899a05a0ec7b95f902a5fbee68df32e3`
+WIT come from Wormation commit `85d8f4c0ce24de08271675166faac6fd070b45cb`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -97,6 +97,10 @@ Grant each lookup separately; test manual entry with that grant disabled.
 Protected HTTP profiles require plan 316 on all servers and workers.
 The verifier checks the `protected-input`, `protected-capture` and
 `protected-consume` operations derived from each compiled descriptor.
+Scoped Forgejo groups additionally require `protected-forgejo-v2` and
+the applicable grants, including `protected-read` for worker projections
+and `protected-forgejo-sign` for federation. Check mixed-worker rejection
+and signature verification on the installed component before rollout.
 Test the installed version with dedicated credentials before rollout.
 Upgrade servers, workers and the editor before using dependent selects.
 Protocol 0.3 requires compatible servers
