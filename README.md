@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation commit `6223b38ad61a556611ecab95a97bec23d3345c87`
+WIT come from Wormation commit `265fc468beaacf884b63f6f5d2e87ea36e706235`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -90,6 +90,8 @@ The `signed-response` operation requires a newer host with durable prompt suppor
 `binary-upload-form-data` and `binary-upload-raw` require the pinned host
 or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
+For `dependent-choices` use the pinned host or a successor with plan 317 A.
+Upgrade servers, workers and the editor before using dependent selects.
 Protocol 0.3 requires compatible servers
 and workers plus cluster activation; Wormation v0.27.0 supports only the
 older protocol. The packer and verifier accept `wormation:node@0.3.0`,
