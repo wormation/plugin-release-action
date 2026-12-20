@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation commit `64fe4bd931fe9ada052c16de7ec71e0e45cca464`
+WIT come from Wormation commit `1da1f11a899a05a0ec7b95f902a5fbee68df32e3`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -91,6 +91,9 @@ The `signed-response` operation requires a newer host with durable prompt suppor
 or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
 For `dependent-choices` use the pinned host or a successor with plan 317 A.
+For remote fields, the verifier compares `lookup:<profile>:<field>[:<parent>]`
+against the compiled descriptor. Upgrade all hosts before installation.
+Grant each lookup separately; test manual entry with that grant disabled.
 Protected HTTP profiles require plan 316 on all servers and workers.
 The verifier checks the `protected-input`, `protected-capture` and
 `protected-consume` operations derived from each compiled descriptor.
