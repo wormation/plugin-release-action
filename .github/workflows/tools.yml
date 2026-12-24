@@ -1,0 +1,71 @@
+name: Publish pinned host tools
+on:
+  push:
+    tags: ['tools-*']
+permissions:
+  contents: read
+jobs:
+  compile:
+    if: github.repository == 'wormation/plugin-release-action'
+    runs-on: ubuntu-24.04
+    outputs:
+      artifact: ${{ steps.transfer.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: bash source-host.sh build
+      - run: python3 -I build_tools.py
+        env:
+          RUSTUP_TOOLCHAIN: 1.99.0
+      - id: transfer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+  smoke:
+    needs: compile
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.compile.outputs.artifact }}
+          merge-multiple: true
+      - name: Check both stripped binaries on a fresh runner
+        run: |
+          tar xzf host-linux-x86_64.tar.gz
+          tar xzf verify-linux-x86_64.tar.gz
+          ./wormation-server plugin test --help
+          ./wormation-server plugin pack --help
+          git init -q provider
+          git -C provider fetch --depth=1 https://github.com/wormation/credential-provider-google.git 11e6976975fb1e70eedf20bf756586c0b0de5ea4
+          git -C provider show FETCH_HEAD:manifest.toml > manifest.toml
+          test -s node.wit
+          test -s node-v3.wit
+          ./wormation-server plugin pack --manifest manifest.toml --output sample
+          ./verify sample | grep -Ex '[0-9a-f]{64}'
+  publish:
+    needs: [compile, smoke]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.compile.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: dist/*
+      - name: Publish once, outside the action version series
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
+            --latest=false --title "Linux release tools $GITHUB_REF_NAME" \
+            --notes "Pinned host tools for the Wormation release action. See tools.json for inputs and checksums. Includes redistribution notices." \
+            dist/host-linux-x86_64.tar.gz dist/verify-linux-x86_64.tar.gz dist/tools.json
