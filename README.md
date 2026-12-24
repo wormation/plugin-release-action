@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 `v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
 the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation commit `3b39c0127b7426fe5e6f469ceea0a4069d286e83`
+WIT come from Wormation commit `2358ea86485c7de5b5f0355dccef40de0c70493f`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -92,7 +92,10 @@ or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
 For `dependent-choices` use the pinned host or a successor with plan 317 A.
 For remote fields, the verifier compares `lookup:<profile>:<field>[:<parent>]`
-against the compiled descriptor. Upgrade all hosts before installation.
+and `choices:<field>` against the compiled descriptor. The latter requires
+`http` and a matching `lookups` declaration on a protocol 0.3.0 kind.
+For declared lookups, upgrade the server and every worker to v0.62.0 or later
+before installation.
 Grant each lookup separately; test manual entry with that grant disabled.
 Protected HTTP profiles require plan 316 on all servers and workers.
 The verifier checks the `protected-input`, `protected-capture` and
