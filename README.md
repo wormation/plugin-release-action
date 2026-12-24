@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@v1
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@v1
+  - uses: wormation/plugin-release-action@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
     id: plugin
     with:
       working-directory: .
@@ -74,9 +74,9 @@ tags, conflicting assets or changed builds, publish a new version.
 
 ## Compatibility and maintenance
 
-`v1` tracks compatible stable releases. Replace `@v1` with `@` followed by
-the full commit SHA of a reviewed release for immutable builds. The host and
-WIT come from Wormation commit `2358ea86485c7de5b5f0355dccef40de0c70493f`
+The examples pin v1.15.0 by commit for prebuilt tools. Update both CI and
+release pins together. The `v1` compatibility alias can lag specific releases.
+The host and WIT come from Wormation commit `2358ea86485c7de5b5f0355dccef40de0c70493f`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -148,6 +148,13 @@ If necessary restore the previous CI and release workflow pins together on
 a new commit. Never replace a tool asset, change a published plugin tag or
 bypass verification.
 
+Keep the release workflow on the default branch before tagging. If GitHub
+refuses draft creation, check `contents: write`, the remote tag and whether
+the tagged workflow changes reached the default branch. After addressing the
+cause, rerun only failed jobs to preserve the verified artifact. Independent
+JavaScript and Python guest builds can produce different component bytes.
+Always compare the actual artifact digest before retrying publication.
+
 ### Refreshing tools
 
 1. Review the core commit, Rust version, verifier and build recipe. Update
@@ -176,3 +183,13 @@ for the three release jobs and scheduling gaps (including caller prerequisites).
 Guest timings are diagnostic only. Compare clean first attempts at matching
 versions and sources in separate test repositories. Do not mix retries or
 already published tags into first-publication measurements.
+
+On December 24, 2026, ten matched Capacities releases in private GitHub
+repositories took a median **82 s** from run creation to publication on
+v1.15.0, versus **1,378 s** on v1.14.0. Nearest-rank p90 was 91 s versus
+1,543 s. All ten pairs produced identical bundles. Both groups used fresh
+Ubuntu 24.04 x64 runners on the same image, with different batch schedules.
+The [public Capacities 2.1.0 release](https://github.com/wormation/plugin-capacities/actions/runs/51666785330)
+took 760 s on v1.14.0. Runner capacity and additional caller jobs affect
+end-to-end times. The [shared tool build](https://github.com/wormation/plugin-release-action/actions/runs/51670510629)
+took 522 s once for this tool revision.
