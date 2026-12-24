@@ -1,0 +1,40 @@
+name: Measure plugin publication
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: Public caller (wormation/REPO)
+        type: string
+        required: true
+      run:
+        description: Completed release run ID
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Record queue, tool, guest and publication timings
+        env:
+          REPO: ${{ inputs.repo }}
+          RUN_ID: ${{ inputs.run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ $REPO =~ ^wormation/[a-zA-Z0-9_-]+$ && $RUN_ID =~ ^[0-9]+$ ]]
+          python3 -I measure.py "$REPO" "$RUN_ID" > timing.json
+          {
+            echo '```json'
+            cat timing.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: timing
+          path: timing.json
+          if-no-files-found: error

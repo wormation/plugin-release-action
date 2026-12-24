@@ -1,0 +1,32 @@
+{
+  "host": "2358ea86485c7de5b5f0355dccef40de0c70493f",
+  "lock": "35380dfe3589908249ba0e01c0d5aeb0d26594682073971ad934afc65e0247bc",
+  "sdk": "0.2.0",
+  "recipe": "21b0e0429e82a6bdbc112af448b94e9f6d79871e",
+  "tag": "tools-0.62.0-1",
+  "platform": "linux-x86_64",
+  "rust": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "verifier": "4a9d54d054afa60e5e14a03a7b1618488b131497aa250d1ddf0de5f64430618a",
+  "archives": {
+    "host": {
+      "size": 60135063,
+      "sha256": "264da19b834cdcef8167adcf0df6955e73a88f0a51eea4962474858dac350279",
+      "files": {
+        "wormation-server": "c769de6a461167b7a5381d2590c5f4fa99b642264c7d2c9c2e8e9f396d3c1502",
+        "node.wit": "35bea18addee1918fe5989da39200d59742a9d8e3421789ea64be78e2ff6af99",
+        "node-v3.wit": "f751c1b2623095b0147fc8b1468a2722bde091cfbf9e4a869f99d1ad6e4902c2",
+        "LICENSE": "2ae5d2f567cbeafacabd5860f8b0fa9e0a8a5bfbff56ab66a3a685cbe21bb58b",
+        "THIRD_PARTY_LICENSES.txt": "130f82c47e813371cdf8844292af2e672ec8dd72a17b34d0a10acdfde59c4bf6"
+      }
+    },
+    "verify": {
+      "size": 13955852,
+      "sha256": "6e501029993472adbbe62895c3c2ce7f40be8ce433a3cd6dfec5bf6ca7c6112f",
+      "files": {
+        "verify": "c0b0c7a094c5373017f6be9103fb8881d853c7b2e9d7fd9f2a316adad930a3d3",
+        "LICENSE": "2ae5d2f567cbeafacabd5860f8b0fa9e0a8a5bfbff56ab66a3a685cbe21bb58b",
+        "THIRD_PARTY_LICENSES.txt": "130f82c47e813371cdf8844292af2e672ec8dd72a17b34d0a10acdfde59c4bf6"
+      }
+    }
+  }
+}

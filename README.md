@@ -118,8 +118,9 @@ several bindings per kind, v0.22.0). Use a compatible [SDK](https://github.com/w
 jco 1.43.0 and componentize-py 0.26.0. JavaScript and Python projects without
 `wit/node.wit` commit its lowercase SHA-256 in `sdk-wit.sha256` and verify the
 installed SDK against that digest in `build.sh`. Caller scripts control guest
-dependencies; commit lockfiles. Tool versions are in `action.yml` and `host.sh`.
-Run `python3 -m unittest -v`, `shellcheck host.sh` and `actionlint`. Commit
+dependencies; commit lockfiles. See `action.yml`, `tools.json`, `install_tools.py`
+and `source-host.sh` for the pinned tools and sources.
+Run `python3 -m unittest -v`, `shellcheck host.sh source-host.sh` and `actionlint`. Commit
 changes to tooling first, then update the workflow's internal SHA pins together.
 Test all three template releases (`plugin-hello-rust`, `plugin-hello-javascript`
 and `plugin-hello-python`) before advancing `v1`. Start an isolated Wormation
@@ -129,4 +130,49 @@ For each project run `python3 check_release.py OWNER/REPO v1.3.0 --wormation
 ../wormation --url http://127.0.0.1:8080`. This downloads the single asset,
 checks its identity, uploads and enables the package and executes a draft.
 Discard the test tenant afterwards. The shared discovery examples in
-`fixtures/releases.json` cover stable and prerelease metadata. MIT licensed.
+`fixtures/releases.json` cover stable and prerelease metadata. Also test the
+current offline Hello v2 releases. MIT licensed.
+
+## Prebuilt tools and recovery
+
+On GitHub-hosted Ubuntu 24.04 x64, each job downloads its own tools with no
+token or cache. `tools.json` pins the host CLI, WIT files and independent
+verifier. `install_tools.py` pins the upstream Linux wasm-tools archive.
+The installer checks archive size and SHA-256, accepts only the expected files
+and checks each file before adding binaries to PATH. Rust guests still build
+from source. Other systems retain the locked build in `source-host.sh`.
+
+If GitHub is unavailable, retry the failed job within artifact retention.
+Stop on a digest failure. Check the URL, action SHA and producer provenance.
+If necessary restore the previous CI and release workflow pins together on
+a new commit. Never replace a tool asset, change a published plugin tag or
+bypass verification.
+
+### Refreshing tools
+
+1. Review the core commit, Rust version, verifier and build recipe. Update
+   `source-host.sh` first. Push a fresh signed `tools-<host version>-<revision>`
+   tag on the reviewed commit. `tools.yml` builds the CLI and verifier, checks
+   locked license coverage, includes notices and exercises the stripped
+   binaries on another runner. A separate job attests and publishes the
+   archives and `tools.json` without changing Latest.
+2. Download all three assets into an empty directory. Verify **each** with
+   `gh attestation verify FILE -R wormation/plugin-release-action --signer-workflow
+   wormation/plugin-release-action/.github/workflows/tools.yml --source-digest COMMIT
+   --deny-self-hosted-runners`. Match the host, recipe, verifier, SDK, WIT,
+   lockfile and target to the reviewed sources. Test clean extraction and
+   compare fixture packages and digests against the source build before adopting
+   the manifest. Keep old downloads available to pinned consumers.
+3. Pin all three internal references in `release.yml` to the reviewed tooling
+   commit. Exercise the resulting reusable workflow by its **new** commit SHA
+   in isolated caller repositories. Publish a new version only after testing.
+
+### Measuring releases
+
+Use **Measure plugin publication** on a completed public caller run, or run
+`python3 measure.py OWNER/REPO RUN_ID` with read access to that caller.
+The result separates time to publication, workflow duration, runner seconds
+for the three release jobs and scheduling gaps (including caller prerequisites).
+Guest timings are diagnostic only. Compare clean first attempts at matching
+versions and sources in separate test repositories. Do not mix retries or
+already published tags into first-publication measurements.

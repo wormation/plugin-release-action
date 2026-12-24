@@ -75,6 +75,11 @@ def main():
         "extraFields": [{"name": "source", "value": "hello-plugin"}],
         "splitUnnamed": True,
     }
+    offline = version.startswith("2.")
+    if offline:
+        if hosts or requests_credential:
+            raise ValueError("Offline Hello v2 must not request HTTP access")
+        node_config = {"greeting": "Hi"}
     flow = json.loads(call("FlowService/CreateFlow", name=package))["flow"]
     start, = flow["nodes"]
     flow.update(nodes=[start,
@@ -91,6 +96,8 @@ def main():
         "note": "Demo note",
         "extras": {"source": "hello-plugin"},
     }]
+    if offline:
+        expected = [{"name": "Ada", "message": "Hi Ada"}]
     if result["status"] != "succeeded" or json.loads(result["itemsJson"]) != expected:
         raise ValueError(f"Unexpected greeting for run {run}: {result}")
 

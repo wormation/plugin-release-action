@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 
 NUMBER = r"(?:0|[1-9][0-9]*)"
@@ -15,6 +16,14 @@ IDENT = rf"(?:{NUMBER}|[0-9]*[A-Za-z-][A-Za-z0-9-]*)"
 VERSION = rf"{NUMBER}\.{NUMBER}\.{NUMBER}(?:-{IDENT}(?:\.{IDENT})*)?"
 MAX_SIZE = 33 * 1024 * 1024
 MAX_MANIFEST = 96 * 1024
+
+
+def timed(stage, command, *args, **options):
+    start = time.monotonic()
+    try:
+        return command(*args, **options)
+    finally:
+        print(f"release-stage {stage} {time.monotonic() - start:.3f}s", flush=True)
 
 
 def identity(manifest, tag):
@@ -68,7 +77,7 @@ def inspect_bundle(path, tag, verify=False):
         raise ValueError("Only a data-only provider must omit component bytes")
     digest = hashlib.sha256(component).hexdigest()
     if verify or data_only:
-        checked = subprocess.check_output(["verify", path], text=True).strip()
+        checked = timed("prepare", subprocess.check_output, ["verify", path], text=True).strip()
         if not re.fullmatch("[0-9a-f]{64}", checked) or (not data_only and checked != digest):
             raise ValueError("Host component digest mismatch")
         # A provider is pinned by the host's canonical credential contract.
@@ -109,17 +118,17 @@ def main(mode):
     args = []
     if language != "provider":
         Path("plugin.wasm").unlink(missing_ok=True)
-        subprocess.run(["sh", "build.sh"], check=True)
+        timed("guest", subprocess.run, ["sh", "build.sh"], check=True)
         if not Path("plugin.wasm").is_file():
             raise ValueError("build.sh must produce plugin.wasm")
         args.extend(["--component", "plugin.wasm"])
         if manifest.get("requires_provider"):
             args.extend(["--provider-manifest", "provider.toml"])
     if Path("check.py").exists():
-        subprocess.run(["python3", "check.py"], check=True)
+        timed("checks", subprocess.run, ["python3", "check.py"], check=True)
     path = Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"])) / "bundle.wormation-plugin"
-    subprocess.run(["wormation-server", "plugin", "pack", "--manifest", "manifest.toml",
-                    *args, "--output", path], check=True)
+    timed("pack", subprocess.run, ["wormation-server", "plugin", "pack", "--manifest",
+                                  "manifest.toml", *args, "--output", path], check=True)
     inspect_bundle(path, tag)
 
 
