@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 The examples pin v1.16.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The host and WIT come from Wormation commit `61da8e79b6a5408a86eb597039c9953e4f25f803`
+The host and WIT come from Wormation commit `198108a62a7df7bcff88413eaff82531ab71e090`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -97,6 +97,8 @@ and `choices:<field>` against the compiled descriptor. The latter requires
 For declared lookups, upgrade the server and every worker to v0.62.0 or later
 before installation. Scoped alternatives and bracketed parameters require
 v0.67.0+ on the packer, independent verifier, server, editor and workers.
+Four distinct lookup parents require v0.68.0+ across those same tools and
+services. Count optional and selector fields even when their values are omitted.
 Each alternative requires its own `choices:<key>` even when it shares a
 target field with another route. Both WIT worlds remain unchanged.
 Grant each lookup separately; test manual entry with that grant disabled.

@@ -4,7 +4,7 @@ root=$(cd "$(dirname "$0")" && pwd)
 host=$(mktemp -d "$RUNNER_TEMP/host.XXXXXXXX")
 git init -q "$host"
 cd "$host"
-git fetch --depth=1 https://github.com/wormation/wormation.git c26a4ff83d53cd78f40397c3a92fda6487c31ecd
+git fetch --depth=1 https://github.com/wormation/wormation.git 198108a62a7df7bcff88413eaff82531ab71e090
 git checkout --detach FETCH_HEAD
 echo "RELEASE_HOST_ROOT=$host" >> "$GITHUB_ENV"
 export RUSTUP_TOOLCHAIN=1.99.0
