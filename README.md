@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 The examples pin v1.15.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The host and WIT come from Wormation commit `2358ea86485c7de5b5f0355dccef40de0c70493f`
+The host and WIT come from Wormation commit `61da8e79b6a5408a86eb597039c9953e4f25f803`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -95,7 +95,10 @@ For remote fields, the verifier compares `lookup:<profile>:<field>[:<parent>]`
 and `choices:<field>` against the compiled descriptor. The latter requires
 `http` and a matching `lookups` declaration on a protocol 0.3.0 kind.
 For declared lookups, upgrade the server and every worker to v0.62.0 or later
-before installation.
+before installation. Scoped alternatives and bracketed parameters require
+v0.67.0+ on the packer, independent verifier, server, editor and workers.
+Each alternative requires its own `choices:<key>` even when it shares a
+target field with another route. Both WIT worlds remain unchanged.
 Grant each lookup separately; test manual entry with that grant disabled.
 Protected HTTP profiles require plan 316 on all servers and workers.
 The verifier checks the `protected-input`, `protected-capture` and
