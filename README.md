@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@435994cffb76a0b301b69980d0a38d330279679f # v1.16.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@97bca9720ae4b14fca1d9114e6a8bbf05b12967a # v1.15.0
+  - uses: wormation/plugin-release-action@435994cffb76a0b301b69980d0a38d330279679f # v1.16.0
     id: plugin
     with:
       working-directory: .
@@ -74,7 +74,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 ## Compatibility and maintenance
 
-The examples pin v1.15.0 by commit for prebuilt tools. Update both CI and
+The examples pin v1.16.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
 The host and WIT come from Wormation commit `61da8e79b6a5408a86eb597039c9953e4f25f803`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
