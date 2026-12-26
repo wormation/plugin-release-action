@@ -102,6 +102,8 @@ services. Count optional and selector fields even when their values are omitted.
 Each alternative requires its own `choices:<key>` even when it shares a
 target field with another route. Both WIT worlds remain unchanged.
 Grant each lookup separately; test manual entry with that grant disabled.
+OAuth types with `token_path` need a host newer than v0.69.0 on the packer,
+independent verifier, server and every worker. Older pins reject the manifest.
 Protected HTTP profiles require plan 316 on all servers and workers.
 The verifier checks the `protected-input`, `protected-capture` and
 `protected-consume` operations derived from each compiled descriptor.
