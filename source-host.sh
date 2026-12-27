@@ -1,10 +1,18 @@
 #!/bin/bash
 set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd)
+# Only the tools workflow builds the next revision. Source fallback for
+# consumers must match the reviewed binaries, even during a tools refresh.
+case "$1" in
+    produce) revision=2c675fde19531f0111ee4a8c38baa1f2afea6143 ;;
+    build|verify) revision=$(python3 -I -c 'import json, sys; print(json.load(sys.stdin)["host"])' < "$root/tools.json") ;;
+    *) exit 2 ;;
+esac
+[[ $revision =~ ^[0-9a-f]{40}$ ]]
 host=$(mktemp -d "$RUNNER_TEMP/host.XXXXXXXX")
 git init -q "$host"
 cd "$host"
-git fetch --depth=1 https://github.com/wormation/wormation.git 298a7c9d1b81c4a2fd00a5d999afe1b81dd72708
+git fetch --depth=1 https://github.com/wormation/wormation.git "$revision"
 git checkout --detach FETCH_HEAD
 echo "RELEASE_HOST_ROOT=$host" >> "$GITHUB_ENV"
 export RUSTUP_TOOLCHAIN=1.99.0

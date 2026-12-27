@@ -3,6 +3,7 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -67,8 +68,23 @@ class ToolTests(unittest.TestCase):
                 else:
                     self.assertIn(f"HOST_WIT_V3={self.root}/node-v3.wit", (self.root / "env").read_text())
 
+    def test_source_fetch_uses_reviewed_pin(self):
+        git = self.root / "git"
+        git.write_text('#!/bin/sh\nif [ "$1" = fetch ]; then echo "$4"; exit 42; fi\n')
+        git.chmod(0o755)
+        env = dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}", RUNNER_TEMP=str(self.root))
+        pin = json.loads((tools.ROOT / "tools.json").read_text())
+        for mode in ("build", "verify", "produce"):
+            with self.subTest(mode=mode):
+                result = subprocess.run(["bash", tools.ROOT / "source-host.sh", mode],
+                                        env=env, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 42, result.stderr)
+                if mode == "produce":
+                    self.assertRegex(result.stdout.strip(), r"^[0-9a-f]{40}$")
+                else:
+                    self.assertEqual(result.stdout.strip(), pin["host"])
+
     def test_recipe_matches_source(self):
         pin = json.loads((tools.ROOT / "tools.json").read_text())
-        self.assertIn(pin["host"], (tools.ROOT / "source-host.sh").read_text())
         self.assertEqual(pin["verifier"], hashlib.sha256((tools.ROOT / "verify.rs").read_bytes()).hexdigest())
         self.assertEqual(set(pin["archives"]), {"host", "verify"})

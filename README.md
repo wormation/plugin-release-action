@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 The examples pin v1.18.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The host and WIT come from Wormation commit `298a7c9d1b81c4a2fd00a5d999afe1b81dd72708`
+The v1.18.0 host and WIT come from Wormation commit `298a7c9d1b81c4a2fd00a5d999afe1b81dd72708`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -92,9 +92,14 @@ or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
 For `dependent-choices` use the pinned host or a successor with plan 317 A.
 For remote fields, the verifier compares `lookup:<profile>:<field>[:<parent>]`
-and `choices:<field>` against the compiled descriptor. The latter requires
-`http` and a matching `lookups` declaration on a protocol 0.3.0 kind.
-For declared lookups, upgrade the server and every worker to v0.62.0 or later
+and `choices:<field>` against the compiled descriptor. Each `choices:<field>`
+requires a matching `lookups` declaration on a protocol 0.3.0 kind.
+For a fixed `publicHost` on a credential-free kind, the picker needs no
+workflow HTTP grant. Public lookups require Wormation v0.71.0+ on the
+packer, independent verifier, server, editor and all workers. The v1.18.0
+examples still use v0.70.0. The next tool build targets Wormation v0.71.0
+(`2c675fde19531f0111ee4a8c38baa1f2afea6143`).
+For connection-backed declarations, include `http` and upgrade the server and every worker to v0.62.0 or later
 before installation. Scoped alternatives and bracketed parameters require
 v0.67.0+ on the packer, independent verifier, server, editor and workers.
 Four distinct lookup parents require v0.68.0+ across those same tools and
@@ -165,7 +170,9 @@ Always compare the actual artifact digest before retrying publication.
 ### Refreshing tools
 
 1. Review the core commit, Rust version, verifier and build recipe. Update
-   `source-host.sh` first. Push a fresh signed `tools-<host version>-<revision>`
+   the `produce` revision in `source-host.sh` first. Consumer builds and
+   verification use the reviewed `tools.json` host on every platform until
+   the new manifest is adopted. Push a fresh signed `tools-<host version>-<revision>`
    tag on the reviewed commit. `tools.yml` builds the CLI and verifier, checks
    locked license coverage, includes notices and exercises the stripped
    binaries on another runner. A separate job attests and publishes the

@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - run: bash source-host.sh build
+      - run: bash source-host.sh produce
       - run: python3 -I build_tools.py
         env:
           RUSTUP_TOOLCHAIN: 1.99.0
