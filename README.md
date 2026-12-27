@@ -76,7 +76,7 @@ tags, conflicting assets or changed builds, publish a new version.
 
 The examples pin v1.17.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The host and WIT come from Wormation commit `198108a62a7df7bcff88413eaff82531ab71e090`
+The host and WIT come from Wormation commit `298a7c9d1b81c4a2fd00a5d999afe1b81dd72708`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -102,8 +102,8 @@ services. Count optional and selector fields even when their values are omitted.
 Each alternative requires its own `choices:<key>` even when it shares a
 target field with another route. Both WIT worlds remain unchanged.
 Grant each lookup separately; test manual entry with that grant disabled.
-OAuth types with `token_path` need a host newer than v0.69.0 on the packer,
-independent verifier, server and every worker. Older pins reject the manifest.
+OAuth types with `token_path` require v0.70.0+ on the packer, independent
+verifier, server and every worker. Older pins reject the manifest.
 Protected HTTP profiles require plan 316 on all servers and workers.
 The verifier checks the `protected-input`, `protected-capture` and
 `protected-consume` operations derived from each compiled descriptor.
