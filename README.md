@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58 # v1.18.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@85dab881972db474a724ce38aeda5d3b01df4ad2 # v1.19.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@b0ce8b56c37d37ea177e3751d9dcd1ecfcf74a58 # v1.18.0
+  - uses: wormation/plugin-release-action@85dab881972db474a724ce38aeda5d3b01df4ad2 # v1.19.0
     id: plugin
     with:
       working-directory: .
@@ -74,9 +74,9 @@ tags, conflicting assets or changed builds, publish a new version.
 
 ## Compatibility and maintenance
 
-The examples pin v1.18.0 by commit for prebuilt tools. Update both CI and
+The examples pin v1.19.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The v1.18.0 host and WIT come from Wormation commit `298a7c9d1b81c4a2fd00a5d999afe1b81dd72708`
+The v1.19.0 host and WIT come from Wormation commit `2c675fde19531f0111ee4a8c38baa1f2afea6143`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -96,9 +96,9 @@ and `choices:<field>` against the compiled descriptor. Each `choices:<field>`
 requires a matching `lookups` declaration on a protocol 0.3.0 kind.
 For a fixed `publicHost` on a credential-free kind, the picker needs no
 workflow HTTP grant. Public lookups require Wormation v0.71.0+ on the
-packer, independent verifier, server, editor and all workers. The v1.18.0
-examples still use v0.70.0. The next tool build targets Wormation v0.71.0
-(`2c675fde19531f0111ee4a8c38baa1f2afea6143`).
+packer, independent verifier, server, editor and all workers. Both jobs in
+v1.19.0 use the [attested v0.71.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.71.0-1)
+on GitHub-hosted Ubuntu x64. SDK v0.10.0 validates public lookup declarations.
 For connection-backed declarations, include `http` and upgrade the server and every worker to v0.62.0 or later
 before installation. Scoped alternatives and bracketed parameters require
 v0.67.0+ on the packer, independent verifier, server, editor and workers.
