@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@85dab881972db474a724ce38aeda5d3b01df4ad2 # v1.19.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@f3bf2f977006d96d78c57eaafedcf94085103014 # v1.20.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@85dab881972db474a724ce38aeda5d3b01df4ad2 # v1.19.0
+  - uses: wormation/plugin-release-action@f3bf2f977006d96d78c57eaafedcf94085103014 # v1.20.0
     id: plugin
     with:
       working-directory: .
@@ -91,6 +91,14 @@ The `signed-response` operation requires a newer host with durable prompt suppor
 or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
 For `dependent-choices` use the pinned host or a successor with plan 317 A.
+Release action v1.20.0 uses the [attested v0.73.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.73.0-1)
+for packing and independent verification. To use SDK 0.11.0 execution
+metadata, set `executionMetadata: true` and declare `expressions` in the
+descriptor. Include `expressions` and `execution-metadata` in the manifest.
+Upgrade the server, editor and all workers to v0.73.0+ first. This toolchain
+rejects `approval` and `signed-response`. Migrate those operations to
+review links and the built-in Approval node.
+
 For remote fields, the verifier compares `lookup:<profile>:<field>[:<parent>]`
 and `choices:<field>` against the compiled descriptor. Each `choices:<field>`
 requires a matching `lookups` declaration on a protocol 0.3.0 kind.
