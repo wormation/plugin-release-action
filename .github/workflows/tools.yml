@@ -39,7 +39,7 @@ jobs:
           ./wormation-server plugin test --help
           ./wormation-server plugin pack --help
           git init -q provider
-          git -C provider fetch --depth=1 https://github.com/wormation/credential-provider-google.git 11e6976975fb1e70eedf20bf756586c0b0de5ea4
+          git -C provider fetch --depth=1 https://github.com/wormation/credential-provider-adobe-commerce.git 4474994b4c8435e444d5e6bb6ec08f06266a305a
           git -C provider show FETCH_HEAD:manifest.toml > manifest.toml
           test -s node.wit
           test -s node-v3.wit
