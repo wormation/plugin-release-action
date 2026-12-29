@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca # v1.21.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@27380dc8b9c828b758380b9efeb2ce707b4b221e # v1.22.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca # v1.21.0
+  - uses: wormation/plugin-release-action@27380dc8b9c828b758380b9efeb2ce707b4b221e # v1.22.0
     id: plugin
     with:
       working-directory: .
@@ -74,9 +74,9 @@ tags, conflicting assets or changed builds, publish a new version.
 
 ## Compatibility and maintenance
 
-The examples pin v1.21.0 by commit for prebuilt tools. Update both CI and
+The examples pin v1.22.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The v1.21.0 host and WIT come from Wormation commit `7ba7c4e1b86eee3f058eb6b318a0729032a5fa6a`
+The v1.22.0 host and WIT come from Wormation commit `c787b7ee35393b21cddf060bf7da82ef4a114c70`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -91,8 +91,12 @@ The `signed-response` operation requires a newer host with durable prompt suppor
 or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
 For `dependent-choices` use the pinned host or a successor with plan 317 A.
-Release action v1.21.0 uses the [attested v0.77.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.77.0-2)
-for packing and independent verification. It accepts column mapping lookups,
+Release action v1.22.0 uses the [attested v0.78.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.78.0-1)
+for packing and independent verification. It accepts `oauth1` credential types
+and scoped lookups that list several connection types. Upgrade the server,
+editor and all workers to v0.78.0+ before installing packages that use either.
+
+Since v1.21.0 the action accepts column mapping lookups,
 `a1Header`, plugin-owned OAuth types with selectable `permissions`, OAuth
 lookups and `consumer_hosts`. Upgrade the server, editor and all workers to
 v0.77.0+ before installing packages that use them. The shared `google`
