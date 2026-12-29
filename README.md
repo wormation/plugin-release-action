@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@27380dc8b9c828b758380b9efeb2ce707b4b221e # v1.22.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@9b0c3c1fb42ccf97a184667d561070cfa7dda8db # v1.23.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@27380dc8b9c828b758380b9efeb2ce707b4b221e # v1.22.0
+  - uses: wormation/plugin-release-action@9b0c3c1fb42ccf97a184667d561070cfa7dda8db # v1.23.0
     id: plugin
     with:
       working-directory: .
@@ -74,10 +74,21 @@ tags, conflicting assets or changed builds, publish a new version.
 
 ## Compatibility and maintenance
 
-The examples pin v1.22.0 by commit for prebuilt tools. Update both CI and
+The examples pin v1.23.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The v1.22.0 host and WIT come from Wormation commit `c787b7ee35393b21cddf060bf7da82ef4a114c70`
-(locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
+The v1.23.0 host and WIT come from Wormation commit `7277522d7d3ff24fe8fd6e67620975de7e6d08ff`
+(locked Cargo build, SDK 0.2.0).
+
+Release action v1.23.0 uses the [attested v0.79.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.79.0-1)
+for packing and independent verification. An OAuth credential can declare
+up to 15 additional fixed GET paths in `lookup.additional`. List the eligible
+access options for each path and grant each field lookup separately.
+Follow the [v0.79.0 migration notes](https://github.com/wormation/wormation/blob/v0.79.0/docker/migrations/v0.79.0.md)
+and verify that every worker advertises `host:plugin-oauth-permissions-v5`
+before enabling a plugin with multiple paths. Existing single-path lookups
+keep their requirements.
+
+Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
 Use v0.31.0 or later for `required-http-credential` and `http-body-10m`.
