@@ -1,31 +1,31 @@
 {
-  "host": "7ba7c4e1b86eee3f058eb6b318a0729032a5fa6a",
-  "lock": "9b1c144c11cab99e514fd3cb3b184a79a8fd1f8d5452fb2e6c8764fddd989ded",
+  "host": "c787b7ee35393b21cddf060bf7da82ef4a114c70",
+  "lock": "bbf2d07a35d9eaa8838810d9f9606abb64d14e010e48340d9ad3be0ed2bc6890",
   "sdk": "0.2.0",
-  "recipe": "587bf2b0965cd8eb9fd34e971cc7980dc7fa672b",
-  "tag": "tools-0.77.0-2",
+  "recipe": "3d626af78fd89fb8555952b1cb70850952b6631a",
+  "tag": "tools-0.78.0-1",
   "platform": "linux-x86_64",
   "rust": "rustc 1.99.0 (b940084d7 2026-09-28)",
   "verifier": "4a9d54d054afa60e5e14a03a7b1618488b131497aa250d1ddf0de5f64430618a",
   "archives": {
     "host": {
-      "size": 62002146,
-      "sha256": "af6f49e6abfc5c7f55e7b32d8e042d94b20b4cb323ae729dfc9f155ff7f80dfa",
+      "size": 62071773,
+      "sha256": "ca326c98c583546a31798c2f582745f3240e3038e76b8e624520bda1474c6788",
       "files": {
-        "wormation-server": "63a5e71cb33a039a7d9435acbbb4a3601b0e53b4ea5d3642285e3683cf279923",
+        "wormation-server": "f700a697c029f9a8098e052a622808e6d097d5dae86b81ee310cba266479cb26",
         "node.wit": "35bea18addee1918fe5989da39200d59742a9d8e3421789ea64be78e2ff6af99",
         "node-v3.wit": "f751c1b2623095b0147fc8b1468a2722bde091cfbf9e4a869f99d1ad6e4902c2",
         "LICENSE": "2ae5d2f567cbeafacabd5860f8b0fa9e0a8a5bfbff56ab66a3a685cbe21bb58b",
-        "THIRD_PARTY_LICENSES.txt": "1d9e654405a16a0695e8369cf9b6aea2d5b070d058aecefa37234d9a87c55b0e"
+        "THIRD_PARTY_LICENSES.txt": "e83e584d394982de60666401c3915a3aa1d3d0309bdc7c980a84500550f03600"
       }
     },
     "verify": {
-      "size": 13950271,
-      "sha256": "23d3608e93bd0735b20c8eb74dad68701a791eed41cfa1e60467417b203c9202",
+      "size": 13976397,
+      "sha256": "88a4dd6ccc7e95597eb43ab2711328f297abd24c7ab40ee20e5fdfc0b484f792",
       "files": {
-        "verify": "39e89ece59a0a247a03776efc889cf33a20fa91ab51a1acc6ffcd049fac9952d",
+        "verify": "cd34dd5a9ab5190b0e3115a2b16a7ac479d36d672145515001a8c4cee642db5c",
         "LICENSE": "2ae5d2f567cbeafacabd5860f8b0fa9e0a8a5bfbff56ab66a3a685cbe21bb58b",
-        "THIRD_PARTY_LICENSES.txt": "1d9e654405a16a0695e8369cf9b6aea2d5b070d058aecefa37234d9a87c55b0e"
+        "THIRD_PARTY_LICENSES.txt": "e83e584d394982de60666401c3915a3aa1d3d0309bdc7c980a84500550f03600"
       }
     }
   }
