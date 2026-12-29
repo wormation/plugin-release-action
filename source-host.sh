@@ -4,7 +4,7 @@ root=$(cd "$(dirname "$0")" && pwd)
 # Only the tools workflow builds the next revision. Source fallback for
 # consumers must match the reviewed binaries, even during a tools refresh.
 case "$1" in
-    produce) revision=c787b7ee35393b21cddf060bf7da82ef4a114c70 ;;
+    produce) revision=7277522d7d3ff24fe8fd6e67620975de7e6d08ff ;;
     build|verify) revision=$(python3 -I -c 'import json, sys; print(json.load(sys.stdin)["host"])' < "$root/tools.json") ;;
     *) exit 2 ;;
 esac
