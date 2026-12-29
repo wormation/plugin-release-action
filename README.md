@@ -15,7 +15,7 @@ permissions:
   contents: write
 jobs:
   release:
-    uses: wormation/plugin-release-action/.github/workflows/release.yml@f3bf2f977006d96d78c57eaafedcf94085103014 # v1.20.0
+    uses: wormation/plugin-release-action/.github/workflows/release.yml@be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca # v1.21.0
 ```
 
 For `id = "my-format"` and `version = "1.2.0"`, run `git tag v1.2.0` and
@@ -37,7 +37,7 @@ steps:
   - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
     with:
       persist-credentials: false
-  - uses: wormation/plugin-release-action@f3bf2f977006d96d78c57eaafedcf94085103014 # v1.20.0
+  - uses: wormation/plugin-release-action@be7fbc1a8be6dbfdb94532e640d6ab4b5e92dbca # v1.21.0
     id: plugin
     with:
       working-directory: .
@@ -74,9 +74,9 @@ tags, conflicting assets or changed builds, publish a new version.
 
 ## Compatibility and maintenance
 
-The examples pin v1.19.0 by commit for prebuilt tools. Update both CI and
+The examples pin v1.21.0 by commit for prebuilt tools. Update both CI and
 release pins together. The `v1` compatibility alias can lag specific releases.
-The v1.19.0 host and WIT come from Wormation commit `2c675fde19531f0111ee4a8c38baa1f2afea6143`
+The v1.21.0 host and WIT come from Wormation commit `7ba7c4e1b86eee3f058eb6b318a0729032a5fa6a`
 (locked Cargo build, SDK 0.2.0). Use Wormation v0.29.0 or later for
 `paged-reads`, JSON code templates or `xc-token` credentials.
 Use v0.30.0 or later for `extended-pages` and `random-hex`.
@@ -91,8 +91,15 @@ The `signed-response` operation requires a newer host with durable prompt suppor
 or a successor with plan 315 on the server and every worker. Review each
 format alongside `binary-upload` for the installed kind.
 For `dependent-choices` use the pinned host or a successor with plan 317 A.
-Release action v1.20.0 uses the [attested v0.73.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.73.0-1)
-for packing and independent verification. To use SDK 0.11.0 execution
+Release action v1.21.0 uses the [attested v0.77.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.77.0-2)
+for packing and independent verification. It accepts column mapping lookups,
+`a1Header`, plugin-owned OAuth types with selectable `permissions`, OAuth
+lookups and `consumer_hosts`. Upgrade the server, editor and all workers to
+v0.77.0+ before installing packages that use them. The shared `google`
+provider is retired: packing it or a plugin that pins it fails. Move those
+plugins to their own Google credential, or keep an older action pin.
+
+To use SDK 0.11.0 execution
 metadata, set `executionMetadata: true` and declare `expressions` in the
 descriptor. Include `expressions` and `execution-metadata` in the manifest.
 Upgrade the server, editor and all workers to v0.73.0+ first. This toolchain
@@ -104,9 +111,8 @@ and `choices:<field>` against the compiled descriptor. Each `choices:<field>`
 requires a matching `lookups` declaration on a protocol 0.3.0 kind.
 For a fixed `publicHost` on a credential-free kind, the picker needs no
 workflow HTTP grant. Public lookups require Wormation v0.71.0+ on the
-packer, independent verifier, server, editor and all workers. Both jobs in
-v1.19.0 use the [attested v0.71.0 tools](https://github.com/wormation/plugin-release-action/releases/tag/tools-0.71.0-1)
-on GitHub-hosted Ubuntu x64. SDK v0.10.0 validates public lookup declarations.
+packer, independent verifier, server, editor and all workers. Both jobs
+support them since v1.19.0. SDK v0.10.0 validates public lookup declarations.
 For connection-backed declarations, include `http` and upgrade the server and every worker to v0.62.0 or later
 before installation. Scoped alternatives and bracketed parameters require
 v0.67.0+ on the packer, independent verifier, server, editor and workers.
@@ -136,7 +142,7 @@ destination options `tenant_hosts` (v0.18.0) and `hosts_from_credentials`
 (connection fields, `expose`, `service_url`, OAuth 2 client credentials and
 several bindings per kind, v0.22.0). Use a compatible [SDK](https://github.com/wormation/plugin-sdk),
 jco 1.43.0 and componentize-py 0.26.0. JavaScript and Python projects without
-`wit/node.wit` commit its lowercase SHA-256 in `sdk-wit.sha256` and verify the
+`wit/node.wit` commit its lowercase SHA-256 in `sdk-wit.sha256` (`wit-v3/node.wit` for protocol 0.3.0) and verify the
 installed SDK against that digest in `build.sh`. Caller scripts control guest
 dependencies; commit lockfiles. See `action.yml`, `tools.json`, `install_tools.py`
 and `source-host.sh` for the pinned tools and sources.
